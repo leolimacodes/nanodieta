@@ -1,0 +1,258 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String   @id @default(cuid())
+  email           String   @unique
+  name            String?
+  plan            String   @default("basic") // basic, plus
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  // Dados do quiz
+  gender          String?  // masculino, feminino
+  activityFactor  Float?   // 1.2, 1.375, 1.55, 1.725, 1.9
+  description     String?  // ansioso, doce, fome, cansado, beliscando
+  weight          Float?   // kg
+  height          Float?   // cm
+  age             Int?     // anos
+  mealsPerDay     Int?     // 2-6
+  objective       String?  // perda_agressivo, emagrecer, manter, ganho_seco, ganhar_peso
+  biotype         String?  // ectomorfo, mesomorfo, endomorfo
+  
+  // Relacionamentos
+  userProteins    UserProtein[]
+  userCarbs       UserCarb[]
+  userVegetables  UserVegetable[]
+  userGreens      UserGreen[]
+  userFruits      UserFruit[]
+  userDairy       UserDairy[]
+  userFats        UserFat[]
+  userDrinks      UserDrink[]
+  
+  @@map("users")
+}
+
+model Protein {
+  id          Int     @id @default(autoincrement())
+  name        String  @unique
+  calories    Float
+  carbs       Float
+  proteins    Float
+  fats        Float
+  plan        String  // basic, plus, vegetarian
+  isVegetarian Boolean @default(false)
+  
+  userProteins UserProtein[]
+  
+  @@map("proteins")
+}
+
+model UserProtein {
+  id         String @id @default(cuid())
+  userId     String
+  proteinId  Int
+  createdAt  DateTime @default(now())
+  
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  protein Protein @relation(fields: [proteinId], references: [id])
+  
+  @@unique([userId, proteinId])
+  @@map("user_proteins")
+}
+
+model Carb {
+  id       Int    @id @default(autoincrement())
+  name     String @unique
+  calories Float
+  carbs    Float
+  proteins Float
+  fats     Float
+  plan     String // basic, plus
+  type     String // comida, lanche
+  
+  userCarbs UserCarb[]
+  
+  @@map("carbs")
+}
+
+model UserCarb {
+  id      String @id @default(cuid())
+  userId  String
+  carbId  Int
+  createdAt DateTime @default(now())
+  
+  user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  carb Carb  @relation(fields: [carbId], references: [id])
+  
+  @@unique([userId, carbId])
+  @@map("user_carbs")
+}
+
+model Vegetable {
+  id         Int    @id @default(autoincrement())
+  name       String @unique
+  calories   Float
+  carbs      Float
+  proteins   Float
+  fats       Float
+  plan       String // basic, plus
+  
+  userVegetables UserVegetable[]
+  
+  @@map("vegetables")
+}
+
+model UserVegetable {
+  id         String @id @default(cuid())
+  userId     String
+  vegetableId Int
+  createdAt  DateTime @default(now())
+  
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vegetable Vegetable @relation(fields: [vegetableId], references: [id])
+  
+  @@unique([userId, vegetableId])
+  @@map("user_vegetables")
+}
+
+model Green {
+  id   Int    @id @default(autoincrement())
+  name String @unique
+  
+  userGreens UserGreen[]
+  
+  @@map("greens")
+}
+
+model UserGreen {
+  id      String @id @default(cuid())
+  userId  String
+  greenId Int
+  createdAt DateTime @default(now())
+  
+  user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  green Green @relation(fields: [greenId], references: [id])
+  
+  @@unique([userId, greenId])
+  @@map("user_greens")
+}
+
+model Fruit {
+  id       Int    @id @default(autoincrement())
+  name     String @unique
+  calories Float
+  carbs    Float
+  proteins Float
+  fats     Float
+  plan     String // basic, plus
+  
+  userFruits UserFruit[]
+  
+  @@map("fruits")
+}
+
+model UserFruit {
+  id      String @id @default(cuid())
+  userId  String
+  fruitId Int
+  createdAt DateTime @default(now())
+  
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fruit Fruit @relation(fields: [fruitId], references: [id])
+  
+  @@unique([userId, fruitId])
+  @@map("user_fruits")
+}
+
+model Dairy {
+  id       Int    @id @default(autoincrement())
+  name     String @unique
+  calories Float
+  carbs    Float
+  proteins Float
+  fats     Float
+  plan     String // basic, plus
+  
+  userDairy UserDairy[]
+  
+  @@map("dairy")
+}
+
+model UserDairy {
+  id      String @id @default(cuid())
+  userId  String
+  dairyId Int
+  createdAt DateTime @default(now())
+  
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dairy Dairy @relation(fields: [dairyId], references: [id])
+  
+  @@unique([userId, dairyId])
+  @@map("user_dairy")
+}
+
+model Fat {
+  id       Int    @id @default(autoincrement())
+  name     String @unique
+  calories Float
+  carbs    Float
+  proteins Float
+  fats     Float
+  
+  userFats UserFat[]
+  
+  @@map("fats")
+}
+
+model UserFat {
+  id     String @id @default(cuid())
+  userId String
+  fatId  Int
+  createdAt DateTime @default(now())
+  
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fat  Fat  @relation(fields: [fatId], references: [id])
+  
+  @@unique([userId, fatId])
+  @@map("user_fats")
+}
+
+model Drink {
+  id       Int    @id @default(autoincrement())
+  name     String @unique
+  calories Float
+  carbs    Float
+  proteins Float
+  fats     Float
+  plan     String // basic, plus
+  
+  userDrinks UserDrink[]
+  
+  @@map("drinks")
+}
+
+model UserDrink {
+  id      String @id @default(cuid())
+  userId  String
+  drinkId Int
+  createdAt DateTime @default(now())
+  
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  drink Drink @relation(fields: [drinkId], references: [id])
+  
+  @@unique([userId, drinkId])
+  @@map("user_drinks")
+}
